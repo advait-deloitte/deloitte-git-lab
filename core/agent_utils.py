@@ -1,9 +1,23 @@
 from typing import Any
 
-from langchain.agents import create_agent
-
 from core.audit import AuditLogger
 from core.observability import AgentTrace
+
+
+def _create_agent(model: Any, tools: list[Any], system_prompt: str) -> Any:
+    try:
+        from langchain.agents import create_agent
+
+        return create_agent(model=model, tools=tools, system_prompt=system_prompt)
+    except ImportError:
+        try:
+            from langchain.agents.factory import create_agent
+
+            return create_agent(model=model, tools=tools, system_prompt=system_prompt)
+        except ImportError:
+            from langgraph.prebuilt import create_react_agent
+
+            return create_react_agent(model=model, tools=tools, prompt=system_prompt)
 
 
 def invoke_agent(
@@ -20,7 +34,7 @@ def invoke_agent(
     audit.log(agent_name, "start", inputs=inputs)
 
     try:
-        agent = create_agent(model=model, tools=tools, system_prompt=system_prompt)
+        agent = _create_agent(model=model, tools=tools, system_prompt=system_prompt)
         result = agent.invoke({"messages": [{"role": "user", "content": task}]})
         messages = result.get("messages", [])
         trace.extract_from_messages(messages)

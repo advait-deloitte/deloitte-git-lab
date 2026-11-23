@@ -24,6 +24,7 @@ STTM_COLUMNS = [
     "group_by",
     "join_key",
     "join_type",
+    "business_intent",
 ]
 
 
@@ -61,6 +62,7 @@ def _bronze_rules(state: PipelineState) -> list[dict[str, Any]]:
 
 def _silver_rules(state: PipelineState) -> list[dict[str, Any]]:
     rules = []
+    intent = state.business_intent.casefold()
     for path, frame in _read_sources("silver", state):
         table_name = Path(path).name.split("__bronze__", 1)[0]
         for column in frame.columns:
@@ -75,6 +77,13 @@ def _silver_rules(state: PipelineState) -> list[dict[str, Any]]:
                 logic, null_handling, data_type = "strip_text", "fill_mode", "string"
                 if any(token in str(column).casefold() for token in ("date", "time")):
                     logic, null_handling, data_type = "parse_datetime", "preserve", "datetime"
+
+            column_name = str(column).casefold()
+            if any(token in intent for token in ("top", "most", "best", "rank")):
+                if any(token in column_name for token in ("sales", "revenue", "amount", "quantity", "profit")):
+                    logic = "cast_numeric"
+                    null_handling = "fill_mean"
+
             rules.append(
                 {
                     "layer": "silver",
@@ -90,6 +99,7 @@ def _silver_rules(state: PipelineState) -> list[dict[str, Any]]:
                     "group_by": False,
                     "join_key": False,
                     "join_type": "",
+                    "business_intent": state.business_intent,
                 }
             )
     return rules
