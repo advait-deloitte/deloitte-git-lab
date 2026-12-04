@@ -5,19 +5,9 @@ from core.observability import AgentTrace
 
 
 def _create_agent(model: Any, tools: list[Any], system_prompt: str) -> Any:
-    try:
-        from langchain.agents import create_agent
+    from langgraph.prebuilt import create_react_agent
 
-        return create_agent(model=model, tools=tools, system_prompt=system_prompt)
-    except ImportError:
-        try:
-            from langchain.agents.factory import create_agent
-
-            return create_agent(model=model, tools=tools, system_prompt=system_prompt)
-        except ImportError:
-            from langgraph.prebuilt import create_react_agent
-
-            return create_react_agent(model=model, tools=tools, prompt=system_prompt)
+    return create_react_agent(model=model, tools=tools, prompt=system_prompt)
 
 
 def invoke_agent(
