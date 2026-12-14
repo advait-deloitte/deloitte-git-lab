@@ -21,6 +21,8 @@
 
 ## Evidence
 
+- End-to-end demo video: `docs/medallion_pipeline_demo.mp4`
+- Video duration: `00:04:00.03`
 - Live HTML report: `docs/live_demo_report.html`
 - Gold output: `data/gold_layer/gold_analysis__664c84e5.parquet`
 - Report output: `reports/report_664c84e5-9ac8-459c-b7d9-5bde6ad1a1f8.html`

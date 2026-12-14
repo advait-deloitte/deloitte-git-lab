@@ -27,9 +27,10 @@ env/
 data/**/*.csv
 !data/landing/**/*.csv
 
-# Jupyter checkpoints and ChromaDB
+# Jupyter checkpoints, ChromaDB, and local recording tools
 .ipynb_checkpoints/
 .chroma/
+.recording/
 
 # Generated output
 reports/
